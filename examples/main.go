@@ -42,7 +42,7 @@ func main() {
 
 func initializeClient() {
 	cfg := hl.HyperliquidConfig{
-		API:       "https://testnet.hyperliquid.xyz/api/v1",
+		API:       "https://api.hyperliquid-testnet.xyz/",
 		APIKey:    "your-api-key",
 		Secret:    "your-secret",
 		IsTestnet: true,
@@ -104,7 +104,7 @@ func privateKeyHandling() {
 
 func clientWithAgent() {
 	cfg := hl.HyperliquidConfig{
-		API:       "https://testnet.hyperliquid.xyz/api/v1",
+		API:       "https://api.hyperliquid-testnet.xyz",
 		IsTestnet: true,
 	}
 
@@ -160,7 +160,7 @@ func testUtils() {
 
 func completeWorkflow() {
 	cfg := hl.HyperliquidConfig{
-		API:       "https://testnet.hyperliquid.xyz/api/v1",
+		API:       "https://api.hyperliquid-testnet.xyz",
 		IsTestnet: true,
 	}
 

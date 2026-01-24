@@ -126,14 +126,14 @@ func TestIntegrationClientConfiguration(t *testing.T) {
 		{
 			name: "Testnet client",
 			cfg: HyperliquidConfig{
-				API:       "https://api.hyperliquid-testnet.xyz/api/v1",
+				API:       "https://api.hyperliquid-testnet.xyz",
 				IsTestnet: true,
 			},
 		},
 		{
 			name: "Mainnet client",
 			cfg: HyperliquidConfig{
-				API:       "https://api.hyperliquid.xyz/api/v1",
+				API:       "https://api.hyperliquid.xyz",
 				IsTestnet: false,
 			},
 		},
@@ -195,7 +195,7 @@ func TestIntegrationContextHandling(t *testing.T) {
 	}
 
 	cfg := HyperliquidConfig{
-		API: "https://api.hyperliquid-testnet.xyz/api/v1",
+		API: "https://api.hyperliquid-testnet.xyz",
 	}
 
 	_, err := NewClient(cfg)

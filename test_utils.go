@@ -61,7 +61,7 @@ type TestConfig struct {
 // DefaultTestConfig returns a default test config
 func DefaultTestConfig() TestConfig {
 	return TestConfig{
-		TestnetAPI: "https://testnet.hyperliquid.xyz/api/v1",
+		TestnetAPI: "https://api.hyperliquid-testnet.xyz",
 		MainnetAPI: "https://api.hyperliquid.xyz/api/v1",
 	}
 }
