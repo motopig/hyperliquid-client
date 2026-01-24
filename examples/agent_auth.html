@@ -1,0 +1,891 @@
+<!doctype html>
+<html lang="zh-CN">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Hyperliquid Agent 授权管理</title>
+        <style>
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+                min-height: 100vh;
+                color: #e0e0e0;
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 800px;
+                margin: 0 auto;
+            }
+
+            h1 {
+                text-align: center;
+                color: #00d4ff;
+                margin-bottom: 30px;
+                font-size: 2rem;
+            }
+
+            .card {
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 16px;
+                padding: 24px;
+                margin-bottom: 20px;
+                backdrop-filter: blur(10px);
+            }
+
+            .card h2 {
+                color: #00d4ff;
+                margin-bottom: 20px;
+                font-size: 1.3rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                padding-bottom: 10px;
+            }
+
+            .form-group {
+                margin-bottom: 16px;
+            }
+
+            label {
+                display: block;
+                margin-bottom: 8px;
+                color: #a0a0a0;
+                font-size: 0.9rem;
+            }
+
+            input,
+            select {
+                width: 100%;
+                padding: 12px 16px;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 8px;
+                background: rgba(0, 0, 0, 0.3);
+                color: #fff;
+                font-size: 1rem;
+                transition: border-color 0.3s;
+            }
+
+            input:focus,
+            select:focus {
+                outline: none;
+                border-color: #00d4ff;
+            }
+
+            input:read-only {
+                background: rgba(0, 0, 0, 0.5);
+                color: #888;
+            }
+
+            .btn {
+                padding: 12px 24px;
+                border: none;
+                border-radius: 8px;
+                font-size: 1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s;
+                margin-right: 10px;
+                margin-top: 10px;
+            }
+
+            .btn-primary {
+                background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+                color: #000;
+            }
+
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 20px rgba(0, 212, 255, 0.4);
+            }
+
+            .btn-success {
+                background: linear-gradient(135deg, #00ff88 0%, #00cc6a 100%);
+                color: #000;
+            }
+
+            .btn-success:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 20px rgba(0, 255, 136, 0.4);
+            }
+
+            .btn-danger {
+                background: linear-gradient(135deg, #ff4444 0%, #cc0000 100%);
+                color: #fff;
+            }
+
+            .btn-danger:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 4px 20px rgba(255, 68, 68, 0.4);
+            }
+
+            .btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+                transform: none !important;
+            }
+
+            .status {
+                padding: 12px 16px;
+                border-radius: 8px;
+                margin-top: 16px;
+                font-family: monospace;
+                font-size: 0.9rem;
+                word-break: break-all;
+            }
+
+            .status.success {
+                background: rgba(0, 255, 136, 0.1);
+                border: 1px solid rgba(0, 255, 136, 0.3);
+                color: #00ff88;
+            }
+
+            .status.error {
+                background: rgba(255, 68, 68, 0.1);
+                border: 1px solid rgba(255, 68, 68, 0.3);
+                color: #ff4444;
+            }
+
+            .status.info {
+                background: rgba(0, 212, 255, 0.1);
+                border: 1px solid rgba(0, 212, 255, 0.3);
+                color: #00d4ff;
+            }
+
+            .wallet-info {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 16px;
+                background: rgba(0, 212, 255, 0.1);
+                border-radius: 8px;
+                margin-bottom: 20px;
+            }
+
+            .wallet-info .address {
+                font-family: monospace;
+                color: #00d4ff;
+                flex: 1;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .wallet-info .status-dot {
+                width: 10px;
+                height: 10px;
+                border-radius: 50%;
+                background: #00ff88;
+            }
+
+            .wallet-info.disconnected .status-dot {
+                background: #ff4444;
+            }
+
+            .network-badge {
+                padding: 4px 12px;
+                border-radius: 20px;
+                font-size: 0.8rem;
+                font-weight: 600;
+            }
+
+            .network-badge.mainnet {
+                background: rgba(0, 255, 136, 0.2);
+                color: #00ff88;
+            }
+
+            .network-badge.testnet {
+                background: rgba(255, 200, 0, 0.2);
+                color: #ffc800;
+            }
+
+            .signature-result {
+                margin-top: 20px;
+                padding: 16px;
+                background: rgba(0, 0, 0, 0.3);
+                border-radius: 8px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            .signature-result h3 {
+                color: #00d4ff;
+                margin-bottom: 12px;
+                font-size: 1rem;
+            }
+
+            .signature-result pre {
+                background: rgba(0, 0, 0, 0.5);
+                padding: 12px;
+                border-radius: 6px;
+                overflow-x: auto;
+                font-size: 0.85rem;
+                color: #00ff88;
+            }
+
+            .copy-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+                margin-left: 10px;
+            }
+
+            .tabs {
+                display: flex;
+                gap: 10px;
+                margin-bottom: 20px;
+            }
+
+            .tab {
+                padding: 10px 20px;
+                background: rgba(255, 255, 255, 0.05);
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 8px;
+                cursor: pointer;
+                transition: all 0.3s;
+            }
+
+            .tab.active {
+                background: rgba(0, 212, 255, 0.2);
+                border-color: #00d4ff;
+                color: #00d4ff;
+            }
+
+            .tab:hover:not(.active) {
+                background: rgba(255, 255, 255, 0.1);
+            }
+
+            .tab-content {
+                display: none;
+            }
+
+            .tab-content.active {
+                display: block;
+            }
+
+            .help-text {
+                font-size: 0.85rem;
+                color: #888;
+                margin-top: 6px;
+            }
+
+            @media (max-width: 600px) {
+                .btn {
+                    width: 100%;
+                    margin-right: 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🔐 Hyperliquid Agent 授权管理</h1>
+
+            <!-- 钱包连接状态 -->
+            <div class="card">
+                <div class="wallet-info disconnected" id="walletInfo">
+                    <div class="status-dot"></div>
+                    <span class="address" id="walletAddress">未连接钱包</span>
+                    <span class="network-badge testnet" id="networkBadge">Testnet</span>
+                </div>
+                <button class="btn btn-primary" id="connectBtn" onclick="connectWallet()">连接钱包</button>
+            </div>
+
+            <!-- 网络选择 -->
+            <div class="card">
+                <h2>⚙️ 网络设置</h2>
+                <div class="form-group">
+                    <label>选择网络</label>
+                    <select id="networkSelect" onchange="updateNetwork()">
+                        <option value="testnet">Testnet (Arbitrum Sepolia - 421614)</option>
+                        <option value="mainnet">Mainnet (Arbitrum One - 42161)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <div class="tab active" onclick="switchTab('approve')">授权 Agent</div>
+                <div class="tab" onclick="switchTab('revoke')">取消授权</div>
+            </div>
+
+            <!-- 授权 Agent -->
+            <div class="tab-content active" id="approveTab">
+                <div class="card">
+                    <h2>授权 Agent 钱包</h2>
+                    <p class="help-text" style="margin-bottom: 16px">
+                        授权一个 Agent 钱包代表您进行交易操作。Agent 钱包可以下单、取消订单等，但无法提现资金。
+                    </p>
+
+                    <div class="form-group">
+                        <label>Agent 钱包地址</label>
+                        <input type="text" id="agentAddress" placeholder="0x..." />
+                        <p class="help-text">输入要授权的 Agent 钱包地址</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Agent 名称 (可选)</label>
+                        <input type="text" id="agentName" placeholder="my-trading-bot" />
+                        <p class="help-text">给 Agent 起一个便于识别的名称</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>有效期 (天数)</label>
+                        <select id="validityDays">
+                            <option value="1">1 天</option>
+                            <option value="7">7 天</option>
+                            <option value="30" selected>30 天</option>
+                            <option value="90">90 天</option>
+                            <option value="180">180 天</option>
+                        </select>
+                        <p class="help-text">Agent 授权的有效期，最长 180 天</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nonce (自动生成)</label>
+                        <input type="text" id="approveNonce" readonly />
+                    </div>
+
+                    <button class="btn btn-success" id="approveBtn" onclick="approveAgent()" disabled>
+                        签名并提交授权
+                    </button>
+                    <button class="btn btn-primary" onclick="generateNonce('approve')">生成 Nonce</button>
+
+                    <div id="approveStatus"></div>
+                    <div id="approveResult"></div>
+                </div>
+            </div>
+
+            <!-- 取消授权 -->
+            <div class="tab-content" id="revokeTab">
+                <div class="card">
+                    <h2>❌ 取消 Agent 授权</h2>
+                    <p class="help-text" style="margin-bottom: 16px">
+                        取消已授权的 Agent 钱包。取消后，该 Agent 将无法再代表您进行任何操作。
+                    </p>
+
+                    <div class="form-group">
+                        <label>要取消授权的 Agent 地址</label>
+                        <input type="text" id="revokeAgentAddress" placeholder="0x..." />
+                        <p class="help-text">输入要取消授权的 Agent 钱包地址</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nonce (自动生成)</label>
+                        <input type="text" id="revokeNonce" readonly />
+                    </div>
+
+                    <button class="btn btn-danger" id="revokeBtn" onclick="revokeAgent()" disabled>
+                        签名并取消授权
+                    </button>
+                    <button class="btn btn-primary" onclick="generateNonce('revoke')">生成 Nonce</button>
+
+                    <div id="revokeStatus"></div>
+                    <div id="revokeResult"></div>
+                </div>
+            </div>
+
+            <!-- 使用说明 -->
+            <div class="card">
+                <h2>📖 使用说明</h2>
+                <ol style="line-height: 2; padding-left: 20px; color: #a0a0a0">
+                    <li>点击 <strong>"连接钱包"</strong> 连接您的 MetaMask 或其他 Web3 钱包</li>
+                    <li>选择正确的网络 (Testnet 或 Mainnet)</li>
+                    <li>在 <strong>"授权 Agent"</strong> 标签页输入 Agent 钱包地址和有效期</li>
+                    <li>点击 <strong>"生成 Nonce"</strong> 然后点击 <strong>"签名并提交授权"</strong></li>
+                    <li>在钱包中确认 EIP-712 签名请求</li>
+                    <li>签名后会自动提交到 Hyperliquid API 完成授权</li>
+                    <li>取消授权流程相同，在 <strong>"取消授权"</strong> 标签页操作即可</li>
+                </ol>
+                <p class="help-text" style="margin-top: 16px">
+                    <strong>注意：</strong> 授权 Agent 后，Agent
+                    可以代表您进行交易操作（下单、撤单等），但无法提现资金。 取消授权时，agentName 设为 null
+                    即表示撤销该 Agent 的所有权限。
+                </p>
+            </div>
+        </div>
+
+        <script>
+            // 配置
+            const CONFIG = {
+                testnet: {
+                    chainId: 421614,
+                    chainIdHex: "0x66eee",
+                    name: "Arbitrum Sepolia",
+                    rpcUrl: "https://sepolia-rollup.arbitrum.io/rpc",
+                    explorerUrl: "https://sepolia.arbiscan.io",
+                    apiUrl: "https://api.hyperliquid-testnet.xyz",
+                },
+                mainnet: {
+                    chainId: 42161,
+                    chainIdHex: "0xa4b1",
+                    name: "Arbitrum One",
+                    rpcUrl: "https://arb1.arbitrum.io/rpc",
+                    explorerUrl: "https://arbiscan.io",
+                    apiUrl: "https://api.hyperliquid.xyz",
+                },
+            };
+
+            let currentNetwork = "testnet";
+            let userAddress = null;
+
+            // EIP-712 Domain
+            function getDomain() {
+                const config = CONFIG[currentNetwork];
+                return {
+                    name: "HyperliquidSignTransaction",
+                    version: "1",
+                    chainId: config.chainId,
+                    verifyingContract: "0x0000000000000000000000000000000000000000",
+                };
+            }
+
+            // 授权 Agent 的 EIP-712 类型
+            const APPROVE_AGENT_TYPES = {
+                "HyperliquidTransaction:ApproveAgent": [
+                    { name: "hyperliquidChain", type: "string" },
+                    { name: "agentAddress", type: "address" },
+                    { name: "agentName", type: "string" },
+                    { name: "nonce", type: "uint64" },
+                ],
+            };
+
+            // 取消授权的 EIP-712 类型 (approveBuilderFee with maxFeeRate = 0)
+            const REVOKE_AGENT_TYPES = {
+                "HyperliquidTransaction:ApproveAgent": [
+                    { name: "hyperliquidChain", type: "string" },
+                    { name: "agentAddress", type: "address" },
+                    { name: "agentName", type: "string" },
+                    { name: "nonce", type: "uint64" },
+                ],
+            };
+
+            // 连接钱包
+            async function connectWallet() {
+                if (typeof window.ethereum === "undefined") {
+                    showStatus("approveStatus", "请安装 MetaMask 或其他 Web3 钱包", "error");
+                    return;
+                }
+
+                try {
+                    const accounts = await window.ethereum.request({
+                        method: "eth_requestAccounts",
+                    });
+
+                    userAddress = accounts[0];
+                    updateWalletUI();
+
+                    // 监听账户变化
+                    window.ethereum.on("accountsChanged", (accounts) => {
+                        userAddress = accounts[0] || null;
+                        updateWalletUI();
+                    });
+
+                    // 监听网络变化
+                    window.ethereum.on("chainChanged", () => {
+                        window.location.reload();
+                    });
+                } catch (error) {
+                    showStatus("approveStatus", "连接钱包失败: " + error.message, "error");
+                }
+            }
+
+            // 更新钱包 UI
+            function updateWalletUI() {
+                const walletInfo = document.getElementById("walletInfo");
+                const walletAddressEl = document.getElementById("walletAddress");
+                const connectBtn = document.getElementById("connectBtn");
+                const approveBtn = document.getElementById("approveBtn");
+                const revokeBtn = document.getElementById("revokeBtn");
+
+                if (userAddress) {
+                    walletInfo.classList.remove("disconnected");
+                    walletAddressEl.textContent = userAddress;
+                    connectBtn.textContent = "已连接";
+                    connectBtn.disabled = true;
+                    approveBtn.disabled = false;
+                    revokeBtn.disabled = false;
+                } else {
+                    walletInfo.classList.add("disconnected");
+                    walletAddressEl.textContent = "未连接钱包";
+                    connectBtn.textContent = "连接钱包";
+                    connectBtn.disabled = false;
+                    approveBtn.disabled = true;
+                    revokeBtn.disabled = true;
+                }
+            }
+
+            // 更新网络
+            function updateNetwork() {
+                currentNetwork = document.getElementById("networkSelect").value;
+                const badge = document.getElementById("networkBadge");
+
+                if (currentNetwork === "mainnet") {
+                    badge.textContent = "Mainnet";
+                    badge.className = "network-badge mainnet";
+                } else {
+                    badge.textContent = "Testnet";
+                    badge.className = "network-badge testnet";
+                }
+            }
+
+            // 生成 Nonce
+            function generateNonce(type) {
+                const nonce = Date.now();
+                if (type === "approve") {
+                    document.getElementById("approveNonce").value = nonce;
+                } else {
+                    document.getElementById("revokeNonce").value = nonce;
+                }
+            }
+
+            // 切换 Tab
+            function switchTab(tab) {
+                document.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+                document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+
+                if (tab === "approve") {
+                    document.querySelector(".tabs .tab:first-child").classList.add("active");
+                    document.getElementById("approveTab").classList.add("active");
+                } else {
+                    document.querySelector(".tabs .tab:last-child").classList.add("active");
+                    document.getElementById("revokeTab").classList.add("active");
+                }
+            }
+
+            // 显示状态
+            function showStatus(elementId, message, type) {
+                const el = document.getElementById(elementId);
+                el.innerHTML = `<div class="status ${type}">${message}</div>`;
+            }
+
+            // 显示签名结果
+            function showSignatureResult(elementId, data) {
+                const el = document.getElementById(elementId);
+                el.innerHTML = `
+                <div class="signature-result">
+                    <h3>签名数据 <button class="btn btn-primary copy-btn" onclick="copyToClipboard('${elementId}Data')">复制</button></h3>
+                    <pre id="${elementId}Data">${JSON.stringify(data, null, 2)}</pre>
+                </div>
+            `;
+            }
+
+            // 复制到剪贴板
+            function copyToClipboard(elementId) {
+                const text = document.getElementById(elementId).textContent;
+                navigator.clipboard.writeText(text).then(() => {
+                    alert("已复制到剪贴板");
+                });
+            }
+
+            // 授权 Agent
+            async function approveAgent() {
+                if (!userAddress) {
+                    showStatus("approveStatus", "请先连接钱包", "error");
+                    return;
+                }
+
+                const agentAddress = document.getElementById("agentAddress").value.trim();
+                const agentName = document.getElementById("agentName").value.trim() || "";
+                const validityDays = parseInt(document.getElementById("validityDays").value);
+                const nonce = document.getElementById("approveNonce").value;
+
+                if (!agentAddress || !agentAddress.startsWith("0x")) {
+                    showStatus("approveStatus", "请输入有效的 Agent 钱包地址", "error");
+                    return;
+                }
+
+                if (!nonce) {
+                    showStatus("approveStatus", "请先生成 Nonce", "error");
+                    return;
+                }
+
+                try {
+                    showStatus("approveStatus", "请在钱包中确认签名...", "info");
+
+                    const hyperliquidChain = currentNetwork === "mainnet" ? "Mainnet" : "Testnet";
+
+                    const domain = getDomain();
+                    const message = {
+                        hyperliquidChain: hyperliquidChain,
+                        agentAddress: agentAddress,
+                        agentName: agentName,
+                        nonce: parseInt(nonce),
+                    };
+
+                    const typedData = {
+                        types: {
+                            EIP712Domain: [
+                                { name: "name", type: "string" },
+                                { name: "version", type: "string" },
+                                { name: "chainId", type: "uint256" },
+                                { name: "verifyingContract", type: "address" },
+                            ],
+                            "HyperliquidTransaction:ApproveAgent": [
+                                { name: "hyperliquidChain", type: "string" },
+                                { name: "agentAddress", type: "address" },
+                                { name: "agentName", type: "string" },
+                                { name: "nonce", type: "uint64" },
+                            ],
+                        },
+                        primaryType: "HyperliquidTransaction:ApproveAgent",
+                        domain: domain,
+                        message: message,
+                    };
+
+                    const signature = await window.ethereum.request({
+                        method: "eth_signTypedData_v4",
+                        params: [userAddress, JSON.stringify(typedData)],
+                    });
+
+                    // 解析签名
+                    const r = "0x" + signature.slice(2, 66);
+                    const s = "0x" + signature.slice(66, 130);
+                    const v = parseInt(signature.slice(130, 132), 16);
+
+                    const config = CONFIG[currentNetwork];
+
+                    // 构建 API 请求体
+                    const apiRequest = {
+                        action: {
+                            type: "approveAgent",
+                            hyperliquidChain: hyperliquidChain,
+                            signatureChainId: "0x" + config.chainId.toString(16),
+                            agentAddress: agentAddress,
+                            agentName: agentName || null,
+                            nonce: parseInt(nonce),
+                        },
+                        nonce: parseInt(nonce),
+                        signature: {
+                            r: r,
+                            s: s,
+                            v: v,
+                        },
+                        vaultAddress: null,
+                    };
+
+                    showStatus("approveStatus", "签名成功，正在提交到 Hyperliquid API...", "info");
+
+                    // 调用 Hyperliquid API
+                    const apiResponse = await callHyperliquidAPI(apiRequest);
+
+                    if (apiResponse.success) {
+                        showStatus("approveStatus", "Agent 授权成功！", "success");
+                        showSignatureResult("approveResult", {
+                            status: "success",
+                            apiRequest: apiRequest,
+                            apiResponse: apiResponse.data,
+                        });
+                    } else {
+                        showStatus("approveStatus", "API 调用失败: " + apiResponse.error, "error");
+                        showSignatureResult("approveResult", {
+                            status: "failed",
+                            apiRequest: apiRequest,
+                            error: apiResponse.error,
+                        });
+                    }
+                } catch (error) {
+                    if (error.code === 4001) {
+                        showStatus("approveStatus", "用户取消了签名", "error");
+                    } else {
+                        showStatus("approveStatus", "签名失败: " + error.message, "error");
+                    }
+                }
+            }
+
+            // 取消授权 Agent
+            async function revokeAgent() {
+                if (!userAddress) {
+                    showStatus("revokeStatus", "请先连接钱包", "error");
+                    return;
+                }
+
+                const agentAddress = document.getElementById("revokeAgentAddress").value.trim();
+                const nonce = document.getElementById("revokeNonce").value;
+
+                if (!agentAddress || !agentAddress.startsWith("0x")) {
+                    showStatus("revokeStatus", "请输入有效的 Agent 钱包地址", "error");
+                    return;
+                }
+
+                if (!nonce) {
+                    showStatus("revokeStatus", "请先生成 Nonce", "error");
+                    return;
+                }
+
+                try {
+                    showStatus("revokeStatus", "请在钱包中确认签名...", "info");
+
+                    const hyperliquidChain = currentNetwork === "mainnet" ? "Mainnet" : "Testnet";
+
+                    const domain = getDomain();
+
+                    // 取消授权使用 agentName 为空字符串或特殊标记
+                    const message = {
+                        hyperliquidChain: hyperliquidChain,
+                        agentAddress: agentAddress,
+                        agentName: "", // 空名称表示取消授权
+                        nonce: parseInt(nonce),
+                    };
+
+                    const typedData = {
+                        types: {
+                            EIP712Domain: [
+                                { name: "name", type: "string" },
+                                { name: "version", type: "string" },
+                                { name: "chainId", type: "uint256" },
+                                { name: "verifyingContract", type: "address" },
+                            ],
+                            "HyperliquidTransaction:ApproveAgent": [
+                                { name: "hyperliquidChain", type: "string" },
+                                { name: "agentAddress", type: "address" },
+                                { name: "agentName", type: "string" },
+                                { name: "nonce", type: "uint64" },
+                            ],
+                        },
+                        primaryType: "HyperliquidTransaction:ApproveAgent",
+                        domain: domain,
+                        message: message,
+                    };
+
+                    const signature = await window.ethereum.request({
+                        method: "eth_signTypedData_v4",
+                        params: [userAddress, JSON.stringify(typedData)],
+                    });
+
+                    // 解析签名
+                    const r = "0x" + signature.slice(2, 66);
+                    const s = "0x" + signature.slice(66, 130);
+                    const v = parseInt(signature.slice(130, 132), 16);
+
+                    const config = CONFIG[currentNetwork];
+
+                    // 构建 API 请求体
+                    const apiRequest = {
+                        action: {
+                            type: "approveAgent",
+                            hyperliquidChain: hyperliquidChain,
+                            signatureChainId: "0x" + config.chainId.toString(16),
+                            agentAddress: agentAddress,
+                            agentName: null, // null 表示取消授权
+                            nonce: parseInt(nonce),
+                        },
+                        nonce: parseInt(nonce),
+                        signature: {
+                            r: r,
+                            s: s,
+                            v: v,
+                        },
+                        vaultAddress: null,
+                    };
+
+                    showStatus("revokeStatus", "签名成功，正在提交到 Hyperliquid API...", "info");
+
+                    // 调用 Hyperliquid API
+                    const apiResponse = await callHyperliquidAPI(apiRequest);
+
+                    if (apiResponse.success) {
+                        showStatus("revokeStatus", "Agent 授权已取消！", "success");
+                        showSignatureResult("revokeResult", {
+                            status: "success",
+                            apiRequest: apiRequest,
+                            apiResponse: apiResponse.data,
+                        });
+                    } else {
+                        showStatus("revokeStatus", "API 调用失败: " + apiResponse.error, "error");
+                        showSignatureResult("revokeResult", {
+                            status: "failed",
+                            apiRequest: apiRequest,
+                            error: apiResponse.error,
+                        });
+                    }
+                } catch (error) {
+                    if (error.code === 4001) {
+                        showStatus("revokeStatus", "用户取消了签名", "error");
+                    } else {
+                        showStatus("revokeStatus", "签名失败: " + error.message, "error");
+                    }
+                }
+            }
+
+            // 调用 Hyperliquid API
+            async function callHyperliquidAPI(requestBody) {
+                const config = CONFIG[currentNetwork];
+                const apiUrl = config.apiUrl + "/exchange";
+
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                        },
+                        body: JSON.stringify(requestBody),
+                    });
+
+                    // 先获取响应文本
+                    const responseText = await response.text();
+
+                    // 尝试解析为 JSON
+                    let data;
+                    try {
+                        data = JSON.parse(responseText);
+                    } catch (parseError) {
+                        // 如果不是 JSON，可能是 CORS 错误或其他网络问题
+                        if (responseText.includes("Failed to") || responseText === "") {
+                            return {
+                                success: false,
+                                error: "CORS 跨域请求被阻止。请使用后端代理或本地服务器。",
+                                corsError: true,
+                                requestBody: requestBody,
+                            };
+                        }
+                        return { success: false, error: "响应解析失败: " + responseText.substring(0, 100) };
+                    }
+
+                    // Hyperliquid API 返回格式检查
+                    if (response.ok) {
+                        // 检查返回的状态
+                        if (data.status === "ok" || data.status === "success") {
+                            return { success: true, data: data };
+                        } else if (data.status === "err") {
+                            return { success: false, error: data.response || "Unknown error" };
+                        }
+                        return { success: true, data: data };
+                    } else {
+                        return { success: false, error: data.error || data.message || `HTTP ${response.status}` };
+                    }
+                } catch (error) {
+                    // 捕获 CORS 或网络错误
+                    if (error.message.includes("Failed to fetch") || error.name === "TypeError") {
+                        return {
+                            success: false,
+                            error: "网络请求失败 (可能是 CORS 跨域限制)。签名数据已生成，请使用下方数据通过后端 API 或 curl 提交。",
+                            corsError: true,
+                            requestBody: requestBody,
+                        };
+                    }
+                    return { success: false, error: error.message };
+                }
+            }
+
+            // 页面加载时检查钱包连接状态
+            window.addEventListener("load", async () => {
+                if (typeof window.ethereum !== "undefined") {
+                    try {
+                        const accounts = await window.ethereum.request({
+                            method: "eth_accounts",
+                        });
+                        if (accounts.length > 0) {
+                            userAddress = accounts[0];
+                            updateWalletUI();
+                        }
+                    } catch (error) {
+                        console.error("检查钱包状态失败:", error);
+                    }
+                }
+            });
+        </script>
+    </body>
+</html>
